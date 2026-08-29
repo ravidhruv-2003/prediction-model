@@ -2,82 +2,91 @@
 
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
-  /* Dark mode brutalist palette */
-  --color-primary-50: #f7fee7;
-  --color-primary-100: #ecfccb;
-  --color-primary-200: #d9f99d;
-  --color-primary-300: #bef264;
-  --color-primary-400: #a3e635;
-  --color-primary-500: #84cc16;
-  --color-primary-600: #65a30d;
-  --color-primary-700: #4d7c0f;
-  --color-primary-800: #3f6212;
-  --color-primary-900: #365314;
-  --color-primary-950: #1a2e05;
+  /* Premium Dark Theme */
+  --color-primary-50: #f4f6ff;
+  --color-primary-100: #e7edff;
+  --color-primary-200: #cddbff;
+  --color-primary-300: #a4bfff;
+  --color-primary-400: #7499ff;
+  --color-primary-500: #4a6bff;
+  --color-primary-600: #2d45e6;
+  --color-primary-700: #2334cc;
+  --color-primary-800: #212ea5;
+  --color-primary-900: #1f2a82;
+  --color-primary-950: #12184d;
 
-  /* Custom electric lime accent */
-  --color-accent: #ccff00;
-  --color-accent-hover: #b3e600;
+  --color-accent: #38bdf8;
+  --color-accent-hover: #7dd3fc;
+  
+  --color-surface-900: #0f111a;
+  --color-surface-800: #1a1d2e;
 
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
-  --animate-slide-up: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-float: float 3s ease-in-out infinite;
-  --animate-marquee: marquee 20s linear infinite;
+  --animate-fade-in: fade-in 0.6s ease-out forwards;
+  --animate-slide-up: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-glass-shimmer: glass-shimmer 2.5s infinite;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
   @keyframes slide-up {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(24px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    50% { transform: translateY(-12px); }
   }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.5)); }
+    50% { opacity: .7; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.2)); }
+  }
+  @keyframes glass-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
   }
 }
 
 @layer base {
   body {
-    @apply bg-[#050505] text-slate-100 antialiased selection:bg-accent selection:text-black;
+    @apply bg-slate-950 text-slate-200 antialiased selection:bg-primary-500 selection:text-white bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950;
+    min-height: 100vh;
   }
   
-  /* Make all text slightly tighter tracking for that brutalist look */
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-extrabold;
+    @apply tracking-tight font-semibold text-white;
   }
 }
 
 @layer utilities {
-  .brutalist-card {
-    @apply bg-[#111111] border-2 border-white/10 shadow-none transition-all duration-300;
+  .premium-card {
+    @apply bg-slate-900/40 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-xl transition-all duration-300;
   }
   
-  .brutalist-card:hover {
-    @apply border-white/30 -translate-y-1 shadow-[8px_8px_0px_#ccff00];
+  .premium-card:hover {
+    @apply border-primary-500/30 -translate-y-1 shadow-2xl shadow-primary-500/10 bg-slate-800/50;
   }
 
-  .brutalist-button {
-    @apply relative inline-flex items-center justify-center bg-white text-black font-extrabold uppercase tracking-widest px-8 py-4 border-2 border-transparent transition-all duration-300 overflow-hidden;
+  .premium-button {
+    @apply relative inline-flex items-center justify-center bg-primary-600 hover:bg-primary-500 text-white font-medium rounded-xl px-8 py-3.5 transition-all duration-300 overflow-hidden shadow-lg shadow-primary-600/20 active:scale-[0.98];
   }
 
-  .brutalist-button:hover {
-    @apply bg-accent border-accent scale-[1.02] shadow-[8px_8px_0px_#ffffff];
+  .premium-button::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full transition-transform duration-1000;
   }
 
-  .text-outline {
-    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
-    color: transparent;
-    transition: all 0.3s ease;
+  .premium-button:hover::after {
+    @apply translate-x-full;
   }
-  
-  .text-outline:hover {
-    -webkit-text-stroke: 1px var(--color-accent);
-    color: var(--color-accent);
+
+  .premium-glass-panel {
+    @apply bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl shadow-2xl;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-primary-200 to-primary-400;
   }
 }

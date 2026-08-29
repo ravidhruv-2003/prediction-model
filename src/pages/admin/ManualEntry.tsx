@@ -263,22 +263,24 @@ export default function ManualEntry() {
                   {aptitudeData.map((row, index) => (
                     <tr key={index}>
                       <td className="whitespace-nowrap py-2 pl-4 pr-3 text-sm">
-                        <select
+                        <input
+                          list={`aptitude-topics-${index}`}
                           value={row.topic}
                           onChange={(e) => handleAptitudeChange(index, 'topic', e.target.value)}
+                          placeholder="Select or type topic"
                           className="block w-full rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 px-2"
-                        >
-                          <option value="">Select Topic</option>
-                          <option value="Number System">Number System</option>
-                          <option value="Alphabet Series">Alphabet Series</option>
-                          <option value="Percentage">Percentage</option>
-                          <option value="Number Series">Number Series</option>
-                          <option value="Coding Decoding">Coding Decoding</option>
-                          <option value="Direction Sense">Direction Sense</option>
-                          <option value="Odd One Out">Odd One Out</option>
-                          <option value="Ranking Test">Ranking Test</option>
-                          <option value="Statement & Conclusion">Statement & Conclusion</option>
-                        </select>
+                        />
+                        <datalist id={`aptitude-topics-${index}`}>
+                          <option value="Number System" />
+                          <option value="Alphabet Series" />
+                          <option value="Percentage" />
+                          <option value="Number Series" />
+                          <option value="Coding Decoding" />
+                          <option value="Direction Sense" />
+                          <option value="Odd One Out" />
+                          <option value="Ranking Test" />
+                          <option value="Statement & Conclusion" />
+                        </datalist>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-sm">
                         <input
@@ -348,18 +350,21 @@ export default function ManualEntry() {
                   {programmingData.map((row, index) => (
                     <tr key={index}>
                       <td className="whitespace-nowrap py-2 pl-4 pr-3 text-sm">
-                        <select
+                        <input
+                          list={`programming-languages-${index}`}
                           value={row.language}
                           onChange={(e) => handleProgrammingChange(index, 'language', e.target.value)}
+                          placeholder="Select or type language"
                           className="block w-full rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        >
-                          <option value="Java">Java</option>
-                          <option value="Python">Python</option>
-                          <option value="C">C</option>
-                          <option value="C++">C++</option>
-                          <option value="JavaScript">JavaScript</option>
-                          <option value="C#">C#</option>
-                        </select>
+                        />
+                        <datalist id={`programming-languages-${index}`}>
+                          <option value="Java" />
+                          <option value="Python" />
+                          <option value="C" />
+                          <option value="C++" />
+                          <option value="JavaScript" />
+                          <option value="C#" />
+                        </datalist>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-sm">
                         <input
