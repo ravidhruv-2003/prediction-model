@@ -36,86 +36,116 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 rounded-2xl bg-white p-10 shadow-xl ring-1 ring-slate-200">
-        <div>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-900">
-            <ShieldCheck className="h-8 w-8 text-white" />
+    <div className="flex min-h-screen bg-[#050505] font-sans text-white selection:bg-accent selection:text-black">
+      {/* Left side - Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-24 relative z-10">
+        <div className="w-full max-w-md space-y-12 animate-fade-in relative z-10">
+          
+          {/* Mobile Header (Hidden on Desktop) */}
+          <div className="lg:hidden text-center mb-12">
+            <div className="mx-auto inline-flex h-20 w-20 items-center justify-center bg-accent text-black mb-8">
+              <ShieldCheck className="h-10 w-10" />
+            </div>
+            <h1 className="text-5xl font-black uppercase tracking-tighter leading-none mb-4">
+              Admin<br/><span className="text-accent">Portal.</span>
+            </h1>
           </div>
-          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-slate-900">
-            Admin Login
-          </h2>
-          <p className="mt-2 text-center text-sm text-slate-600">
-            Access the staff dashboard to manage students
+
+          <form className="space-y-8" onSubmit={handleLogin}>
+            <div className="space-y-6">
+              <div className="group relative">
+                <label htmlFor="email" className="block text-sm font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-accent transition-colors">
+                  Administrator Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  className="block w-full bg-transparent border-0 border-b-4 border-white/20 py-4 text-white placeholder:text-slate-700 focus:ring-0 focus:border-accent text-2xl font-bold transition-all duration-300 tracking-wider"
+                  placeholder="admin@institution.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="group relative">
+                <label htmlFor="password" className="block text-sm font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-accent transition-colors">
+                  Access Code
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  className="block w-full bg-transparent border-0 border-b-4 border-white/20 py-4 text-white placeholder:text-slate-700 focus:ring-0 focus:border-accent text-2xl font-bold transition-all duration-300"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="flex items-center gap-x-4 bg-red-950/50 border-l-4 border-red-500 p-4 animate-fade-in">
+                <AlertCircle className="h-6 w-6 text-red-500 shrink-0" />
+                <span className="text-sm font-bold text-red-200 uppercase tracking-wide">{error}</span>
+              </div>
+            )}
+
+            <div className="pt-4">
+              <button
+                type="submit"
+                disabled={loading}
+                className="brutalist-button w-full text-xl"
+              >
+                {loading ? (
+                  <Loader2 className="h-8 w-8 animate-spin" />
+                ) : (
+                  'AUTHORIZE ACCESS'
+                )}
+              </button>
+            </div>
+            
+            <div className="text-center pt-8">
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="text-sm font-black uppercase tracking-widest text-slate-500 hover:text-white transition-colors border-b-2 border-transparent hover:border-white pb-1"
+              >
+                RETURN HOME
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* Right side - Massive Typography */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 border-l-2 border-white/10 relative overflow-hidden bg-[#0a0a0a]">
+        {/* Animated Marquee Background */}
+        <div className="absolute inset-0 opacity-5 pointer-events-none flex flex-col justify-around overflow-hidden whitespace-nowrap">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="animate-marquee flex gap-4 text-[10rem] font-black uppercase leading-none tracking-tighter" style={{ animationDuration: `${20 + i * 5}s`, animationDirection: i % 2 === 0 ? 'reverse' : 'normal' }}>
+              <span>ADMIN ACCESS</span>
+              <span className="text-outline">RESTRICTED AREA</span>
+            </div>
+          ))}
+        </div>
+        
+        <div className="relative z-10 flex flex-col items-end text-right">
+          <div className="inline-flex h-20 w-20 items-center justify-center bg-accent text-black mb-12">
+            <ShieldCheck className="h-10 w-10" />
+          </div>
+          <h1 className="text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-none">
+            System<br/>
+            <span className="text-accent">Control.</span>
+          </h1>
+        </div>
+        
+        <div className="relative z-10 max-w-sm self-end text-right">
+          <p className="text-xl font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
+            Manage student records and system configurations.
           </p>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
-          <div className="space-y-4 rounded-md shadow-sm">
-            <div>
-              <label htmlFor="email" className="sr-only">
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="relative block w-full rounded-md border-0 py-1.5 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-slate-900 sm:text-sm sm:leading-6 px-3"
-                placeholder="Admin Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="sr-only">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="relative block w-full rounded-md border-0 py-1.5 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-slate-900 sm:text-sm sm:leading-6 px-3"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="flex items-center gap-x-2 rounded-md bg-red-50 p-3 text-sm text-red-700">
-              <AlertCircle className="h-5 w-5 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="group relative flex w-full justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                'Sign in to Dashboard'
-              )}
-            </button>
-          </div>
-          
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
-            >
-              Back to Home
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );

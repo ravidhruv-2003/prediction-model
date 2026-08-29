@@ -31,37 +31,47 @@ export default function UploadData() {
     setExtractedText('');
 
     try {
-      // 1. Process with OCR if it's an image
       if (file.type.startsWith('image/')) {
         setSuccess('Processing image with OCR... This may take a minute.');
-        
         const result = await Tesseract.recognize(
           file,
           'eng',
           { logger: m => console.log(m) }
         );
-        
         setExtractedText(result.data.text);
-        setSuccess('OCR Complete! The raw text is below. To make use of this data, you would normally send it to an Edge Function to parse into DB records.');
+        setSuccess('OCR Complete! In a full implementation, this text would be sent to the parser.');
       } else {
-        // Just upload it to Supabase storage if it's a generic file like PDF or CSV
-        // Create bucket 'uploads' in Supabase dashboard first!
         const fileExt = file.name.split('.').pop();
-        const fileName = `${Math.random()}.${fileExt}`;
+        const fileName = `upload_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
         const filePath = `${fileName}`;
 
+        setSuccess('Uploading PDF to storage...');
         const { error: uploadError } = await supabase.storage
           .from('uploads')
           .upload(filePath, file);
 
-        if (uploadError) {
-          throw uploadError;
-        }
+        if (uploadError) throw uploadError;
         
-        setSuccess('File uploaded to Supabase Storage successfully. Waiting for background parsing (Not implemented in free tier without triggers).');
-      }
+        setSuccess('Upload successful! Sending to Gemini AI for intelligent parsing and student identification...');
+        
+        const { data: parseData, error: parseError } = await supabase.functions.invoke('parse-pdf', {
+          body: { filePath }
+        });
 
+        if (parseError) {
+          console.error("Edge Function Error Details:", parseError);
+          // Sometimes the Edge Function returns the error in the context response
+          if (parseError.context && parseError.context.status !== 200) {
+              const errBody = await parseError.context.json().catch(() => ({}));
+              throw new Error(`Edge Function Failed: ${errBody.error || parseError.message}`);
+          }
+          throw parseError;
+        }
+
+        setSuccess('Success! Gemini AI successfully extracted the scores and generated a new prediction profile!');
+      }
     } catch (err: any) {
+      console.error(err);
       setError(err.message || 'An error occurred during upload.');
       setSuccess('');
     } finally {
@@ -96,7 +106,7 @@ export default function UploadData() {
                 )}
                 
                 <div className="mt-4 flex justify-center text-sm leading-6 text-slate-600">
-                  <span className="text-primary-600 font-semibold">{file ? file.name : 'Upload a file'}</span>
+                  <span className="text-primary-600 font-semibold">{file ? file.name : 'Upload a scorecard'}</span>
                   <input id="file-upload" name="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept="image/*,.pdf,.csv" />
                 </div>
                 <p className="text-xs leading-5 text-slate-500 mt-1">PNG, JPG, PDF, or CSV up to 10MB</p>
@@ -126,7 +136,7 @@ export default function UploadData() {
             className="inline-flex justify-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
-            {loading ? 'Processing...' : 'Upload & Process'}
+            {loading ? 'Processing...' : 'Upload & Auto-Process'}
           </button>
         </div>
       </div>

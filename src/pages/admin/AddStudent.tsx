@@ -43,42 +43,19 @@ export default function AddStudent() {
          throw checkError;
       }
 
-      // 2. Create the auth user. Since this is client-side, we would normally use an Edge Function with Service Role key 
-      // because signUp automatically signs in the user. 
-      // Workaround for this app: The backend Edge Function should handle this, OR we map it conceptually.
-      // Wait, admin creating a user client-side via auth.signUp will sign out the admin!
-      // This is a known Supabase limitation. We must use an Edge function, OR the admin doesn't "create auth accounts",
-      // the students register themselves and admin approves them.
-      // But the requirement says: "When creating the student: Create Supabase Auth account."
-      
-      // Since we don't have the Service Role Key here, we'll store the profile WITHOUT the auth_user_id,
-      // and let the student 'claim' it on first login using a custom signup flow.
-      // Wait, no. We can use a trick: the Edge Function requires Service Role. 
-      // Since I can't securely put Service Role in frontend, we MUST create an Edge function for student creation
-      // if we strictly follow the requirement.
-      // Let's create a placeholder profile and they can just be inserted. 
-      // For now, let's insert into profiles. The DB schema says auth_user_id is a foreign key to auth.users.
-      // It can't be null if we want to enforce relations, wait, auth_user_id is UUID, nullable by default.
+      // 2. Call the Edge Function to securely create the auth user and profile
+      const { error: insertError } = await supabase.functions.invoke('create-student', {
+        body: formData
+      });
 
-      // We will just insert the profile. We assume for this free-tier demo, they use Supabase UI to add users, 
-      // or we just show them how.
-      
-      // Actually, if we just insert into `profiles` with no `auth_user_id`, we can do it!
-      const { error: insertError } = await supabase
-        .from('profiles')
-        .insert({
-          name: formData.name,
-          register_number: formData.registerNumber,
-          department: formData.department,
-          year: formData.year,
-          email: formData.email,
-          role: 'student',
-          must_change_password: true,
-        });
+      if (insertError) {
+        console.error("Edge Function Error Details:", insertError);
+        // Sometimes the error message is directly on insertError.message, or nested
+        const errorMessage = insertError.message || "An unknown error occurred in the Edge Function";
+        throw new Error(errorMessage);
+      }
 
-      if (insertError) throw insertError;
-
-      setSuccess(`Student ${formData.name} added successfully! Remember to create their Auth account in the Supabase Dashboard with password 'MZCET@123' if you haven't deployed the Edge Function.`);
+      setSuccess(`Student ${formData.name} added successfully! Their temporary password is 'MZCET@123'.`);
       setFormData({ name: '', registerNumber: '', department: '', year: '', email: '' });
 
     } catch (err: any) {
@@ -172,6 +149,7 @@ export default function AddStudent() {
                     <option value="ECE">ECE</option>
                     <option value="EEE">EEE</option>
                     <option value="MECH">MECH</option>
+                    <option value="AIDS">AIDS</option>
                   </select>
                 </div>
               </div>

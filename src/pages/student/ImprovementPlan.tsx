@@ -15,25 +15,79 @@ export default function ImprovementPlan() {
   }, [profile]);
 
   const fetchSuggestions = async () => {
-    const { data } = await supabase
-      .from('improvement_suggestions')
-      .select('*')
-      .eq('student_id', profile!.id)
-      .order('priority', { ascending: false }); // HIGH, MEDIUM, LOW sorting might need custom logic, but this is simple
+    try {
+      const generatedSuggestions: any[] = [];
+      
+      // Fetch Aptitude Data
+      const { data: aptData } = await supabase
+        .from('aptitude_topics')
+        .select('*')
+        .eq('student_id', profile!.id);
+        
+      if (aptData) {
+        aptData.forEach(item => {
+          const percentage = (item.score / (item.max_score || 1)) * 100;
+          if (percentage < 60) {
+            generatedSuggestions.push({
+              category: 'Aptitude',
+              topic: item.topic,
+              priority: 'HIGH',
+              suggestion: `Your score in ${item.topic} is quite low (${Math.round(percentage)}%). Focus on basic fundamentals and practice more problems.`
+            });
+          } else if (percentage < 80) {
+            generatedSuggestions.push({
+              category: 'Aptitude',
+              topic: item.topic,
+              priority: 'MEDIUM',
+              suggestion: `You have a decent understanding of ${item.topic} (${Math.round(percentage)}%), but there's room for improvement. Try advanced level questions.`
+            });
+          }
+        });
+      }
 
-    if (data) {
+      // Fetch Programming Data
+      const { data: progData } = await supabase
+        .from('programming_performance')
+        .select('*')
+        .eq('student_id', profile!.id);
+        
+      if (progData) {
+        progData.forEach(item => {
+          const percentage = (item.score_obtained / (item.max_score || 1)) * 100;
+          if (percentage < 60) {
+            generatedSuggestions.push({
+              category: 'Programming',
+              topic: item.language,
+              priority: 'HIGH',
+              suggestion: `Your performance in ${item.language} needs attention (${Math.round(percentage)}%). Start with basic syntax and core logic building exercises.`
+            });
+          } else if (percentage < 80) {
+             generatedSuggestions.push({
+              category: 'Programming',
+              topic: item.language,
+              priority: 'MEDIUM',
+              suggestion: `Good progress in ${item.language} (${Math.round(percentage)}%). Focus on data structures and algorithm optimization to reach the next level.`
+            });
+          }
+        });
+      }
+
       // Custom sort: HIGH first, then MEDIUM, then LOW
-      const sorted = [...data].sort((a, b) => {
+      const sorted = generatedSuggestions.sort((a, b) => {
         const p = { 'HIGH': 3, 'MEDIUM': 2, 'LOW': 1 } as any;
         return (p[b.priority] || 0) - (p[a.priority] || 0);
       });
+      
       setSuggestions(sorted);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   if (loading) {
-    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary-600" /></div>;
+    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-slate-900" /></div>;
   }
 
   return (

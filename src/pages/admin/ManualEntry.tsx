@@ -85,19 +85,31 @@ export default function ManualEntry() {
 
     try {
       // 1. Delete existing data for this student
-      await supabase.from('aptitude_topics').delete().eq('student_id', selectedStudent.id);
-      await supabase.from('programming_performance').delete().eq('student_id', selectedStudent.id);
+      const { error: delAptErr } = await supabase.from('aptitude_topics').delete().eq('student_id', selectedStudent.id);
+      if (delAptErr) throw delAptErr;
+
+      const { error: delProgErr } = await supabase.from('programming_performance').delete().eq('student_id', selectedStudent.id);
+      if (delProgErr) throw delProgErr;
 
       // 2. Insert new data
       if (aptitudeData.length > 0) {
-        await supabase.from('aptitude_topics').insert(
-          aptitudeData.map(a => ({ ...a, student_id: selectedStudent.id, id: undefined, percentage: undefined, created_at: undefined, updated_at: undefined }))
+        const { error: insAptErr } = await supabase.from('aptitude_topics').insert(
+          aptitudeData.map(a => {
+            const { id, percentage, created_at, updated_at, ...rest } = a;
+            return { ...rest, student_id: selectedStudent.id };
+          })
         );
+        if (insAptErr) throw insAptErr;
       }
+      
       if (programmingData.length > 0) {
-        await supabase.from('programming_performance').insert(
-          programmingData.map(p => ({ ...p, student_id: selectedStudent.id, id: undefined, percentage: undefined, created_at: undefined, updated_at: undefined }))
+        const { error: insProgErr } = await supabase.from('programming_performance').insert(
+          programmingData.map(p => {
+            const { id, percentage, created_at, updated_at, ...rest } = p;
+            return { ...rest, student_id: selectedStudent.id };
+          })
         );
+        if (insProgErr) throw insProgErr;
       }
 
       // 3. Trigger Recalculation (Fallback to client-side logic if Edge Function fails)

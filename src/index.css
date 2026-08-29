@@ -2,17 +2,82 @@
 
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
-  --color-primary-50: #eef2ff;
-  --color-primary-100: #e0e7ff;
-  --color-primary-400: #818cf8;
-  --color-primary-500: #6366f1;
-  --color-primary-600: #4f46e5;
-  --color-primary-800: #3730a3;
-  --color-primary-900: #312e81;
+  /* Dark mode brutalist palette */
+  --color-primary-50: #f7fee7;
+  --color-primary-100: #ecfccb;
+  --color-primary-200: #d9f99d;
+  --color-primary-300: #bef264;
+  --color-primary-400: #a3e635;
+  --color-primary-500: #84cc16;
+  --color-primary-600: #65a30d;
+  --color-primary-700: #4d7c0f;
+  --color-primary-800: #3f6212;
+  --color-primary-900: #365314;
+  --color-primary-950: #1a2e05;
+
+  /* Custom electric lime accent */
+  --color-accent: #ccff00;
+  --color-accent-hover: #b3e600;
+
+  --animate-fade-in: fade-in 0.5s ease-out forwards;
+  --animate-slide-up: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-marquee: marquee 20s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-[#050505] text-slate-100 antialiased selection:bg-accent selection:text-black;
+  }
+  
+  /* Make all text slightly tighter tracking for that brutalist look */
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight font-extrabold;
+  }
+}
+
+@layer utilities {
+  .brutalist-card {
+    @apply bg-[#111111] border-2 border-white/10 shadow-none transition-all duration-300;
+  }
+  
+  .brutalist-card:hover {
+    @apply border-white/30 -translate-y-1 shadow-[8px_8px_0px_#ccff00];
+  }
+
+  .brutalist-button {
+    @apply relative inline-flex items-center justify-center bg-white text-black font-extrabold uppercase tracking-widest px-8 py-4 border-2 border-transparent transition-all duration-300 overflow-hidden;
+  }
+
+  .brutalist-button:hover {
+    @apply bg-accent border-accent scale-[1.02] shadow-[8px_8px_0px_#ffffff];
+  }
+
+  .text-outline {
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    color: transparent;
+    transition: all 0.3s ease;
+  }
+  
+  .text-outline:hover {
+    -webkit-text-stroke: 1px var(--color-accent);
+    color: var(--color-accent);
   }
 }

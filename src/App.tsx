@@ -1,3 +1,4 @@
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -12,6 +13,10 @@ import StudentLayout from './layouts/StudentLayout';
 import AddStudent from './pages/admin/AddStudent';
 import ManualEntry from './pages/admin/ManualEntry';
 import UploadData from './pages/admin/UploadData';
+import StudentDetail from './pages/admin/StudentDetail';
+import Analytics from './pages/admin/Analytics';
+import Settings from './pages/admin/Settings';
+import SystemStatus from './pages/admin/SystemStatus';
 
 import StudentDashboard from './pages/student/Dashboard';
 import AptitudeAnalysis from './pages/student/AptitudeAnalysis';
@@ -68,11 +73,12 @@ export default function App() {
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="students" element={<StudentsList />} />
             <Route path="students/new" element={<AddStudent />} />
+            <Route path="students/:id" element={<StudentDetail />} />
             <Route path="upload" element={<UploadData />} />
             <Route path="manual-entry" element={<ManualEntry />} />
-            <Route path="system-status" element={<div>System Status</div>} />
-            <Route path="analytics" element={<div>Analytics</div>} />
-            <Route path="settings" element={<div>Settings</div>} />
+            <Route path="system-status" element={<SystemStatus />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="settings" element={<Settings />} />
           </Route>
         </Routes>
       </Router>

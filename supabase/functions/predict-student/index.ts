@@ -12,10 +12,10 @@ serve(async (req) => {
   }
 
   try {
+    // USE SERVICE ROLE KEY to bypass RLS for server-side operations
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
     const { student_id } = await req.json()
@@ -96,20 +96,87 @@ serve(async (req) => {
       progStatus = classifyPerformance(progScore)
     }
 
-    // Domain Recommendation
-    const DOMAIN_MAPPING: any = {
-      'Java': ['Backend Development', 'Enterprise Application Development', 'Software Engineering', 'API Development', 'Android Development'],
-      'Python': ['Artificial Intelligence', 'Machine Learning', 'Data Science', 'Data Analytics', 'Automation', 'Backend Development'],
-      'C': ['Embedded Systems', 'IoT', 'Systems Programming', 'Operating Systems'],
-      'C++': ['Competitive Programming', 'Game Development', 'Systems Programming', 'High Performance Applications'],
-      'JavaScript': ['Frontend Development', 'Full Stack Development', 'Web Development', 'Node.js Backend Development'],
-    }
-    
-    const domains = topLanguage ? (DOMAIN_MAPPING[topLanguage] || ['General Software Development']) : ['No Data']
-    
+    // Domain Recommendation via Gemini AI
+    const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY')
+    let recommended_domain = 'General Software Development'
+    let secondary_domains: string[] = []
     let confidence = 'LIMITED DATA'
-    if (aptRecords.length >= 5 && programmingData.length >= 1) confidence = 'HIGH'
-    else if (aptRecords.length >= 3) confidence = 'MEDIUM'
+    let prediction_summary = 'Insufficient data to generate AI insights.'
+
+    if (GEMINI_API_KEY && (aptRecords.length > 0 || programmingData.length > 0)) {
+      try {
+        const prompt = `
+          Analyze the following student performance data and recommend suitable technical career domains.
+          
+          Aptitude Score: ${aptScore.toFixed(1)}% (${aptStatus})
+          Strongest Aptitude Topic: ${strongestApt || 'N/A'}
+          Weakest Aptitude Topic: ${weakestApt || 'N/A'}
+          
+          Programming Score: ${progScore.toFixed(1)}% (${progStatus})
+          Most Comfortable Language: ${topLanguage || 'N/A'}
+          Secondary Language: ${secondaryLanguage || 'N/A'}
+          Weakest Language: ${weakestLanguage || 'N/A'}
+          
+          Based on this profile, provide a JSON response (without markdown formatting) with exactly this structure:
+          {
+            "recommended_domain": "Primary Technical Career Path (e.g., Backend Engineering, Data Science)",
+            "secondary_domains": ["Path 2", "Path 3"],
+            "confidence": "HIGH" | "MEDIUM" | "LOW",
+            "prediction_summary": "A 2-sentence personalized summary explaining why these domains are a good fit and what they should focus on improving."
+          }
+        `
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.7,
+              responseMimeType: "application/json"
+            }
+          })
+        })
+
+        const geminiData = await response.json()
+        if (geminiData.candidates?.[0]?.content?.parts?.[0]?.text) {
+          const result = JSON.parse(geminiData.candidates[0].content.parts[0].text)
+          recommended_domain = result.recommended_domain || recommended_domain
+          secondary_domains = result.secondary_domains || []
+          confidence = result.confidence || confidence
+          prediction_summary = result.prediction_summary || 'AI generated insight.'
+        }
+      } catch (e) {
+        console.error("Gemini API Error:", e)
+        prediction_summary = 'Failed to generate AI insights. Using deterministic fallback.'
+        
+        // Fallback deterministic logic
+        const DOMAIN_MAPPING: any = {
+          'Java': ['Backend Development', 'Enterprise Application Development', 'Android Development'],
+          'Python': ['Artificial Intelligence', 'Data Science', 'Backend Development'],
+          'C': ['Embedded Systems', 'IoT', 'Systems Programming'],
+          'C++': ['Game Development', 'High Performance Applications'],
+          'JavaScript': ['Frontend Development', 'Full Stack Development', 'Node.js Backend'],
+        }
+        const fallbackDomains = topLanguage ? (DOMAIN_MAPPING[topLanguage] || ['General Software Development']) : ['No Data']
+        recommended_domain = fallbackDomains[0]
+        secondary_domains = fallbackDomains.slice(1)
+        if (aptRecords.length >= 5 && programmingData.length >= 1) confidence = 'HIGH'
+        else if (aptRecords.length >= 3) confidence = 'MEDIUM'
+      }
+    } else if (!GEMINI_API_KEY) {
+       prediction_summary = 'AI insights disabled (API key missing). Using deterministic fallback.'
+       const DOMAIN_MAPPING: any = {
+          'Java': ['Backend Development', 'Enterprise Application Development', 'Android Development'],
+          'Python': ['Artificial Intelligence', 'Data Science', 'Backend Development'],
+          'C': ['Embedded Systems', 'IoT', 'Systems Programming'],
+          'C++': ['Game Development', 'High Performance Applications'],
+          'JavaScript': ['Frontend Development', 'Full Stack Development', 'Node.js Backend'],
+        }
+        const fallbackDomains = topLanguage ? (DOMAIN_MAPPING[topLanguage] || ['General Software Development']) : ['No Data']
+        recommended_domain = fallbackDomains[0]
+        secondary_domains = fallbackDomains.slice(1)
+    }
 
     const prediction = {
       student_id,
@@ -122,10 +189,10 @@ serve(async (req) => {
       comfortable_language: topLanguage,
       secondary_language: secondaryLanguage,
       weakest_language: weakestLanguage,
-      recommended_domain: domains[0],
-      secondary_domains: domains.slice(1),
+      recommended_domain,
+      secondary_domains,
       confidence,
-      prediction_summary: 'Computed by Edge Function'
+      prediction_summary
     }
 
     const { error: upsertError } = await supabaseClient
