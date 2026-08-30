@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Loader2, TrendingUp, Users, Target, Brain } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import { Loader2, TrendingUp, Target, Brain } from 'lucide-react';
+import { Card } from '../../components/ui/Card';
 
 export default function Analytics() {
   const [loading, setLoading] = useState(true);
@@ -11,7 +12,7 @@ export default function Analytics() {
     programmingAvg: 0
   });
 
-  const COLORS = ['#0f172a', '#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444'];
+  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
 
   useEffect(() => {
     fetchAnalytics();
@@ -59,120 +60,129 @@ export default function Analytics() {
   };
 
   if (loading) {
-    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-slate-900" /></div>;
+    return (
+      <div className="flex h-full items-center justify-center p-12">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-status-info" />
+          <p className="text-sm font-medium text-text-muted animate-pulse">Loading analytics...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-12 animate-fade-in font-sans pb-12">
-      <div className="border-b-4 border-white/10 pb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 opacity-10 pointer-events-none flex flex-col justify-around overflow-hidden whitespace-nowrap">
-          <div className="animate-marquee flex gap-4 text-9xl font-black uppercase leading-none tracking-tighter" style={{ animationDuration: '40s' }}>
-            <span>SYSTEM METRICS</span>
-            <span className="text-outline">SYSTEM METRICS</span>
-          </div>
+    <div className="space-y-6 animate-fade-in pb-12">
+      <div className="flex items-center space-x-4 mb-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-dark-surface border border-dark-border">
+          <TrendingUp className="h-6 w-6 text-text-primary" />
         </div>
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex items-center gap-6">
-            <div className="bg-accent p-6 text-black hidden md:block">
-              <TrendingUp className="h-12 w-12" />
-            </div>
-            <div>
-              <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter uppercase leading-none">Analytics<span className="text-accent">.</span></h2>
-              <p className="mt-4 text-xl text-slate-400 font-bold tracking-widest uppercase">Aggregate platform insights.</p>
-            </div>
-          </div>
+        <div>
+          <h2 className="text-2xl font-semibold leading-7 text-text-primary tracking-tight">System Analytics</h2>
+          <p className="text-sm text-text-muted mt-1">Aggregate platform insights and performance distribution.</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="brutalist-card p-8 group">
-          <h3 className="text-2xl font-black text-white mb-8 flex items-center gap-4 uppercase tracking-tighter">
-             <div className="bg-white p-3 text-black group-hover:bg-accent transition-colors">
-               <Target className="h-6 w-6" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="flex flex-col">
+          <div className="flex items-center gap-3 mb-6">
+             <div className="bg-dark-surface-secondary p-2 rounded-md border border-dark-border">
+               <Target className="h-5 w-5 text-status-info" />
              </div>
-             Domain Distribution
-          </h3>
+             <h3 className="text-lg font-semibold text-text-primary">Domain Distribution</h3>
+          </div>
           {data.domainDistribution.length > 0 ? (
-            <div>
-              <div className="h-72">
+            <div className="flex-1 flex flex-col justify-between">
+              <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={data.domainDistribution}
                       cx="50%"
                       cy="50%"
-                      innerRadius={80}
-                      outerRadius={120}
-                      paddingAngle={4}
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={5}
                       dataKey="value"
                       stroke="none"
+                      cornerRadius={4}
                     >
                       {data.domainDistribution.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip 
-                      contentStyle={{ borderRadius: '0px', border: '4px solid #ccff00', backgroundColor: '#050505', color: '#fff', textTransform: 'uppercase', fontWeight: '900', letterSpacing: '0.05em' }}
-                      itemStyle={{ fontWeight: '900', color: '#ccff00' }}
+                      contentStyle={{ 
+                        backgroundColor: 'var(--color-surface)', 
+                        borderColor: 'var(--color-border)', 
+                        borderRadius: '0.5rem',
+                        color: 'var(--color-text-primary)'
+                      }}
+                      itemStyle={{ color: 'var(--color-text-primary)' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <div className="mt-6 flex flex-wrap justify-center gap-4">
                  {data.domainDistribution.map((entry: any, index: number) => (
-                    <div key={index} className="flex items-center gap-3 text-sm font-black text-slate-300 uppercase tracking-widest border-2 border-white/20 px-4 py-2 hover:border-accent hover:text-accent transition-colors">
-                       <span className="h-4 w-4" style={{ backgroundColor: COLORS[index % COLORS.length] }}></span>
-                       {entry.name} <span className="text-slate-500">[{entry.value}]</span>
+                    <div key={index} className="flex items-center gap-2 text-sm text-text-secondary bg-dark-surface-secondary px-3 py-1.5 rounded-full border border-dark-border">
+                       <span className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }}></span>
+                       <span className="font-medium">{entry.name}</span> 
+                       <span className="text-text-muted ml-1">({entry.value})</span>
                     </div>
                  ))}
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-64 text-slate-600 bg-[#0a0a0a]">
-               <Target className="h-16 w-16 mb-4 opacity-20" />
-               <p className="font-black text-xl uppercase tracking-widest">No Data Available</p>
+            <div className="flex flex-col items-center justify-center h-64 text-text-muted bg-dark-surface-secondary rounded-lg border border-dark-border border-dashed">
+               <Target className="h-12 w-12 mb-4 opacity-20" />
+               <p className="font-medium text-text-secondary">No Data Available</p>
             </div>
           )}
-        </div>
+        </Card>
 
-        <div className="brutalist-card p-8 group">
-          <h3 className="text-2xl font-black text-white mb-8 flex items-center gap-4 uppercase tracking-tighter">
-             <div className="bg-white p-3 text-black group-hover:bg-accent transition-colors">
-               <Brain className="h-6 w-6" />
+        <Card className="flex flex-col">
+          <div className="flex items-center gap-3 mb-6">
+             <div className="bg-dark-surface-secondary p-2 rounded-md border border-dark-border">
+               <Brain className="h-5 w-5 text-status-warning" />
              </div>
-             Average Scores
-          </h3>
-          <div className="h-72 flex flex-col justify-center gap-12">
-             <div className="group/bar">
-               <div className="flex mb-4 items-center justify-between">
-                 <span className="text-sm font-black uppercase tracking-widest text-slate-400 group-hover/bar:text-accent transition-colors">
-                   Global Aptitude Avg
+             <h3 className="text-lg font-semibold text-text-primary">Average Scores</h3>
+          </div>
+          <div className="flex-1 flex flex-col justify-center gap-10 py-6">
+             <div className="group">
+               <div className="flex mb-3 items-end justify-between">
+                 <span className="text-sm font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                   Global Aptitude Average
                  </span>
-                 <span className="text-3xl font-black text-white">
+                 <span className="text-2xl font-bold text-text-primary">
                    {data.aptitudeAvg}%
                  </span>
                </div>
-               <div className="h-4 bg-[#0a0a0a] border-2 border-white/10">
-                 <div style={{ width: `${data.aptitudeAvg}%` }} className="h-full bg-accent transition-all duration-1000 ease-out"></div>
+               <div className="h-2.5 w-full bg-dark-surface-secondary rounded-full overflow-hidden border border-dark-border">
+                 <div 
+                    style={{ width: `${data.aptitudeAvg}%` }} 
+                    className="h-full bg-status-info rounded-full transition-all duration-1000 ease-out"
+                 ></div>
                </div>
              </div>
              
-             <div className="group/bar">
-               <div className="flex mb-4 items-center justify-between">
-                 <span className="text-sm font-black uppercase tracking-widest text-slate-400 group-hover/bar:text-white transition-colors">
-                   Global Programming Avg
+             <div className="group">
+               <div className="flex mb-3 items-end justify-between">
+                 <span className="text-sm font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                   Global Programming Average
                  </span>
-                 <span className="text-3xl font-black text-white">
+                 <span className="text-2xl font-bold text-text-primary">
                    {data.programmingAvg}%
                  </span>
                </div>
-               <div className="h-4 bg-[#0a0a0a] border-2 border-white/10">
-                 <div style={{ width: `${data.programmingAvg}%` }} className="h-full bg-white transition-all duration-1000 ease-out"></div>
+               <div className="h-2.5 w-full bg-dark-surface-secondary rounded-full overflow-hidden border border-dark-border">
+                 <div 
+                    style={{ width: `${data.programmingAvg}%` }} 
+                    className="h-full bg-status-warning rounded-full transition-all duration-1000 ease-out"
+                 ></div>
                </div>
              </div>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

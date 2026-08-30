@@ -12,6 +12,9 @@ import {
   generateOverallProfile,
   generateSuggestions 
 } from '../../services/predictionService';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { Table, Thead, Tbody, Tr, Th, Td } from '../../components/ui/Table';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
@@ -163,25 +166,27 @@ export default function ManualEntry() {
     }
   };
 
+  const inputClass = "block w-full rounded-md border border-dark-border bg-dark-bg py-1.5 px-3 text-text-primary placeholder:text-text-muted focus:ring-1 focus:ring-status-info focus:border-status-info sm:text-sm transition-colors";
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center space-x-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900">
-          <FileEdit className="h-6 w-6 text-white" />
+    <div className="space-y-6 animate-fade-in pb-12">
+      <div className="flex items-center space-x-4 mb-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-dark-surface border border-dark-border">
+          <FileEdit className="h-6 w-6 text-text-primary" />
         </div>
         <div>
-          <h2 className="text-xl font-bold leading-7 text-slate-900">Manual Data Entry</h2>
-          <p className="text-sm text-slate-500">Add or edit student performance records manually.</p>
+          <h2 className="text-2xl font-semibold leading-7 text-text-primary tracking-tight">Manual Data Entry</h2>
+          <p className="text-sm text-text-muted mt-1">Add or edit student performance records manually.</p>
         </div>
       </div>
 
       {!selectedStudent ? (
-        <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl p-6">
+        <Card>
           <div className="max-w-md">
-            <label htmlFor="search" className="block text-sm font-medium leading-6 text-slate-900">
+            <label htmlFor="search" className="block text-sm font-medium text-text-secondary mb-1.5">
               Select a Student
             </label>
-            <div className="relative mt-2 flex items-center">
+            <div className="relative">
               <input
                 type="text"
                 name="search"
@@ -189,241 +194,242 @@ export default function ManualEntry() {
                 placeholder="Search by name or register number..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 pr-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-slate-900 sm:text-sm sm:leading-6 px-3"
+                className={inputClass}
               />
               <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <Search className="h-4 w-4 text-slate-400" />
+                <Search className="h-4 w-4 text-text-muted" />
               </div>
             </div>
           </div>
           
-          <div className="mt-6 border-t border-slate-100 pt-4">
-            <ul className="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+          <div className="mt-6 border-t border-dark-border pt-4">
+            <ul className="divide-y divide-dark-border max-h-96 overflow-y-auto pr-2">
               {students
                 .filter(s => s.name?.toLowerCase().includes(searchQuery.toLowerCase()) || s.register_number?.includes(searchQuery))
                 .map((student) => (
                 <li 
                   key={student.id} 
-                  className="flex justify-between gap-x-6 py-4 hover:bg-slate-50 cursor-pointer px-4 rounded-md"
+                  className="flex justify-between items-center py-3 px-4 hover:bg-dark-surface-secondary cursor-pointer rounded-md transition-colors group"
                   onClick={() => handleSelectStudent(student)}
                 >
                   <div className="flex min-w-0 gap-x-4">
                     <div className="min-w-0 flex-auto">
-                      <p className="text-sm font-semibold leading-6 text-slate-900">{student.name}</p>
-                      <p className="mt-1 truncate text-xs leading-5 text-slate-500">{student.register_number} • {student.department}</p>
+                      <p className="text-sm font-semibold text-text-primary group-hover:text-status-info transition-colors">{student.name}</p>
+                      <p className="mt-1 truncate text-xs text-text-muted">{student.register_number} • {student.department}</p>
                     </div>
                   </div>
                   <div className="flex items-center">
-                    <button className="text-sm font-medium text-blue-600">Select</button>
+                    <span className="text-xs font-medium text-status-info opacity-0 group-hover:opacity-100 transition-opacity">Select</span>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        </Card>
       ) : (
-        <div className="space-y-8">
-          <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl p-6 flex justify-between items-center">
+        <div className="space-y-6">
+          <Card className="flex justify-between items-center">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">{selectedStudent.name}</h3>
-              <p className="text-sm text-slate-500">{selectedStudent.register_number} • {selectedStudent.department} • {selectedStudent.year}</p>
+              <h3 className="text-lg font-semibold text-text-primary">{selectedStudent.name}</h3>
+              <p className="text-sm text-text-muted mt-1">{selectedStudent.register_number} • {selectedStudent.department} • {selectedStudent.year}</p>
             </div>
-            <button 
+            <Button 
+              variant="secondary"
+              size="sm"
               onClick={() => setSelectedStudent(null)}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
             >
               Change Student
-            </button>
-          </div>
+            </Button>
+          </Card>
 
           {/* Aptitude Section */}
-          <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
-              <h3 className="text-base font-semibold text-slate-900">Aptitude Performance</h3>
-              <button 
+          <Card noPadding className="overflow-hidden">
+            <div className="px-6 py-4 border-b border-dark-border bg-dark-surface-secondary flex justify-between items-center">
+              <h3 className="text-base font-semibold text-text-primary">Aptitude Performance</h3>
+              <Button 
+                variant="primary"
+                size="sm"
                 onClick={addAptitudeRow}
-                className="inline-flex items-center gap-x-1.5 rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+                className="gap-1.5"
               >
-                <Plus className="-ml-0.5 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Add Topic
-              </button>
+              </Button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-300">
-                <thead>
-                  <tr>
-                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-slate-900">Topic</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Score</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Max Score</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Covered</th>
-                    <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6"><span className="sr-only">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {aptitudeData.map((row, index) => (
-                    <tr key={index}>
-                      <td className="whitespace-nowrap py-2 pl-4 pr-3 text-sm">
-                        <input
-                          list={`aptitude-topics-${index}`}
-                          value={row.topic}
-                          onChange={(e) => handleAptitudeChange(index, 'topic', e.target.value)}
-                          placeholder="Select or type topic"
-                          className="block w-full rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 px-2"
-                        />
-                        <datalist id={`aptitude-topics-${index}`}>
-                          <option value="Number System" />
-                          <option value="Alphabet Series" />
-                          <option value="Percentage" />
-                          <option value="Number Series" />
-                          <option value="Coding Decoding" />
-                          <option value="Direction Sense" />
-                          <option value="Odd One Out" />
-                          <option value="Ranking Test" />
-                          <option value="Statement & Conclusion" />
-                        </datalist>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="number"
-                          value={row.score}
-                          onChange={(e) => handleAptitudeChange(index, 'score', parseFloat(e.target.value))}
-                          className="block w-24 rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="number"
-                          value={row.max_score}
-                          onChange={(e) => handleAptitudeChange(index, 'max_score', parseFloat(e.target.value))}
-                          className="block w-24 rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={row.covered}
-                          onChange={(e) => handleAptitudeChange(index, 'covered', e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-600"
-                        />
-                      </td>
-                      <td className="relative whitespace-nowrap py-2 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        <button onClick={() => removeAptitudeRow(index)} className="text-red-600 hover:text-red-900">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {aptitudeData.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-4 text-center text-sm text-slate-500">No aptitude records found.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+            <Table>
+              <Thead>
+                <Tr>
+                  <Th>Topic</Th>
+                  <Th>Score</Th>
+                  <Th>Max Score</Th>
+                  <Th>Covered</Th>
+                  <Th className="text-right">Actions</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {aptitudeData.map((row, index) => (
+                  <Tr key={index}>
+                    <Td>
+                      <input
+                        list={`aptitude-topics-${index}`}
+                        value={row.topic}
+                        onChange={(e) => handleAptitudeChange(index, 'topic', e.target.value)}
+                        placeholder="Select or type topic"
+                        className={inputClass}
+                      />
+                      <datalist id={`aptitude-topics-${index}`}>
+                        <option value="Number System" />
+                        <option value="Alphabet Series" />
+                        <option value="Percentage" />
+                        <option value="Number Series" />
+                        <option value="Coding Decoding" />
+                        <option value="Direction Sense" />
+                        <option value="Odd One Out" />
+                        <option value="Ranking Test" />
+                        <option value="Statement & Conclusion" />
+                      </datalist>
+                    </Td>
+                    <Td>
+                      <input
+                        type="number"
+                        value={row.score}
+                        onChange={(e) => handleAptitudeChange(index, 'score', parseFloat(e.target.value))}
+                        className={`${inputClass} w-24`}
+                      />
+                    </Td>
+                    <Td>
+                      <input
+                        type="number"
+                        value={row.max_score}
+                        onChange={(e) => handleAptitudeChange(index, 'max_score', parseFloat(e.target.value))}
+                        className={`${inputClass} w-24`}
+                      />
+                    </Td>
+                    <Td>
+                      <input
+                        type="checkbox"
+                        checked={row.covered}
+                        onChange={(e) => handleAptitudeChange(index, 'covered', e.target.checked)}
+                        className="h-4 w-4 rounded border-dark-border bg-dark-bg text-status-info focus:ring-status-info focus:ring-offset-dark-surface"
+                      />
+                    </Td>
+                    <Td className="text-right">
+                      <Button variant="ghost" size="sm" onClick={() => removeAptitudeRow(index)} className="text-status-critical hover:bg-status-critical/10 p-1.5 h-auto">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </Td>
+                  </Tr>
+                ))}
+                {aptitudeData.length === 0 && (
+                  <Tr>
+                    <Td colSpan={5} className="py-8 text-center text-sm text-text-muted">No aptitude records found.</Td>
+                  </Tr>
+                )}
+              </Tbody>
+            </Table>
+          </Card>
 
           {/* Programming Section */}
-          <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl overflow-hidden">
-             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
-              <h3 className="text-base font-semibold text-slate-900">Programming Performance</h3>
-              <button 
+          <Card noPadding className="overflow-hidden">
+             <div className="px-6 py-4 border-b border-dark-border bg-dark-surface-secondary flex justify-between items-center">
+              <h3 className="text-base font-semibold text-text-primary">Programming Performance</h3>
+              <Button 
+                variant="primary"
+                size="sm"
                 onClick={addProgrammingRow}
-                className="inline-flex items-center gap-x-1.5 rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+                className="gap-1.5"
               >
-                <Plus className="-ml-0.5 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Add Record
-              </button>
+              </Button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-300">
-                <thead>
-                  <tr>
-                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-slate-900">Language</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Questions Solved</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Score</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Max Score</th>
-                    <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6"><span className="sr-only">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {programmingData.map((row, index) => (
-                    <tr key={index}>
-                      <td className="whitespace-nowrap py-2 pl-4 pr-3 text-sm">
-                        <input
-                          list={`programming-languages-${index}`}
-                          value={row.language}
-                          onChange={(e) => handleProgrammingChange(index, 'language', e.target.value)}
-                          placeholder="Select or type language"
-                          className="block w-full rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                        <datalist id={`programming-languages-${index}`}>
-                          <option value="Java" />
-                          <option value="Python" />
-                          <option value="C" />
-                          <option value="C++" />
-                          <option value="JavaScript" />
-                          <option value="C#" />
-                        </datalist>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="number"
-                          value={row.questions_solved}
-                          onChange={(e) => handleProgrammingChange(index, 'questions_solved', parseInt(e.target.value))}
-                          className="block w-24 rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="number"
-                          value={row.score_obtained}
-                          onChange={(e) => handleProgrammingChange(index, 'score_obtained', parseFloat(e.target.value))}
-                          className="block w-24 rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-sm">
-                        <input
-                          type="number"
-                          value={row.max_score}
-                          onChange={(e) => handleProgrammingChange(index, 'max_score', parseFloat(e.target.value))}
-                          className="block w-24 rounded-md border-0 py-1.5 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 sm:text-sm sm:leading-6 px-2"
-                        />
-                      </td>
-                      <td className="relative whitespace-nowrap py-2 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        <button onClick={() => removeProgrammingRow(index)} className="text-red-600 hover:text-red-900">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {programmingData.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-4 text-center text-sm text-slate-500">No programming records found.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+            <Table>
+              <Thead>
+                <Tr>
+                  <Th>Language</Th>
+                  <Th>Questions Solved</Th>
+                  <Th>Score</Th>
+                  <Th>Max Score</Th>
+                  <Th className="text-right">Actions</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {programmingData.map((row, index) => (
+                  <Tr key={index}>
+                    <Td>
+                      <input
+                        list={`programming-languages-${index}`}
+                        value={row.language}
+                        onChange={(e) => handleProgrammingChange(index, 'language', e.target.value)}
+                        placeholder="Select or type language"
+                        className={inputClass}
+                      />
+                      <datalist id={`programming-languages-${index}`}>
+                        <option value="Java" />
+                        <option value="Python" />
+                        <option value="C" />
+                        <option value="C++" />
+                        <option value="JavaScript" />
+                        <option value="C#" />
+                      </datalist>
+                    </Td>
+                    <Td>
+                      <input
+                        type="number"
+                        value={row.questions_solved}
+                        onChange={(e) => handleProgrammingChange(index, 'questions_solved', parseInt(e.target.value))}
+                        className={`${inputClass} w-32`}
+                      />
+                    </Td>
+                    <Td>
+                      <input
+                        type="number"
+                        value={row.score_obtained}
+                        onChange={(e) => handleProgrammingChange(index, 'score_obtained', parseFloat(e.target.value))}
+                        className={`${inputClass} w-24`}
+                      />
+                    </Td>
+                    <Td>
+                      <input
+                        type="number"
+                        value={row.max_score}
+                        onChange={(e) => handleProgrammingChange(index, 'max_score', parseFloat(e.target.value))}
+                        className={`${inputClass} w-24`}
+                      />
+                    </Td>
+                    <Td className="text-right">
+                      <Button variant="ghost" size="sm" onClick={() => removeProgrammingRow(index)} className="text-status-critical hover:bg-status-critical/10 p-1.5 h-auto">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </Td>
+                  </Tr>
+                ))}
+                {programmingData.length === 0 && (
+                  <Tr>
+                    <Td colSpan={5} className="py-8 text-center text-sm text-text-muted">No programming records found.</Td>
+                  </Tr>
+                )}
+              </Tbody>
+            </Table>
+          </Card>
 
           {success && (
-            <div className="flex items-center gap-x-2 rounded-md bg-green-50 p-3 text-sm text-green-700">
+            <div className="flex items-center gap-x-2 rounded-md bg-status-success/10 border border-status-success/20 p-3 text-sm text-status-success">
               <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
               <span>{success}</span>
             </div>
           )}
 
-          <div className="flex justify-end gap-x-4">
-             <button
-                type="button"
+          <div className="flex justify-end pt-4">
+             <Button
+                variant="primary"
                 onClick={handleSave}
                 disabled={loading}
-                className="inline-flex justify-center rounded-md bg-slate-900 px-8 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+                className="gap-2 px-8"
               >
-                {loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {loading ? 'Saving & Predicting...' : 'Save Data & Recalculate'}
-              </button>
+              </Button>
           </div>
         </div>
       )}

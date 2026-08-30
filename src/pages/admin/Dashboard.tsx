@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Users, LayoutDashboard, Brain, Code2, Loader2, Target } from 'lucide-react';
+import { Users, LayoutDashboard, Brain, Code2, Loader2, Target, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Metric } from '../../components/ui/Metric';
+import { Card } from '../../components/ui/Card';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -59,75 +61,90 @@ export default function AdminDashboard() {
   };
 
   if (loading) {
-    return <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-slate-900" /></div>;
+    return (
+      <div className="flex h-full items-center justify-center p-12">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-status-info" />
+          <p className="text-sm font-medium text-text-muted animate-pulse">Initializing dashboard...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center space-x-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900">
-          <LayoutDashboard className="h-6 w-6 text-white" />
+      <div className="flex items-center space-x-4 mb-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-dark-surface border border-dark-border">
+          <LayoutDashboard className="h-6 w-6 text-text-primary" />
         </div>
         <div>
-          <h2 className="text-xl font-bold leading-7 text-slate-900">Admin Dashboard</h2>
-          <p className="text-sm text-slate-500">Overview of the student performance system.</p>
+          <h2 className="text-2xl font-semibold leading-7 text-text-primary tracking-tight">System Overview</h2>
+          <p className="text-sm text-text-muted mt-1">Real-time monitoring of student performance metrics.</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-200 p-6 flex items-center justify-between">
-          <div>
-             <h3 className="text-sm font-medium text-slate-500">Total Students</h3>
-             <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">{stats.totalStudents}</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Metric 
+          title="Total Students" 
+          value={stats.totalStudents} 
+          icon={<Users className="h-5 w-5" />}
+          subtitle="Registered users"
+        />
+        <Metric 
+          title="Aptitude Data" 
+          value={stats.totalAptitudeTests} 
+          icon={<Brain className="h-5 w-5" />}
+          subtitle="Completed assessments"
+        />
+        <Metric 
+          title="Programming Data" 
+          value={stats.totalProgrammingTests} 
+          icon={<Code2 className="h-5 w-5" />}
+          subtitle="Completed assessments"
+        />
+        <Card className="flex flex-col relative overflow-hidden group">
+          <div className="flex justify-between items-start mb-4">
+            <h3 className="text-sm font-semibold text-text-secondary tracking-wide">Primary Domain</h3>
+            <div className="text-text-muted group-hover:text-text-primary transition-colors">
+              <Target className="h-5 w-5" />
+            </div>
           </div>
-          <div className="p-3 bg-blue-50 rounded-lg">
-             <Users className="h-8 w-8 text-blue-600" />
+          <div className="flex items-baseline gap-3">
+            <span className="text-xl font-bold text-text-primary tracking-tight truncate">{stats.topDomain}</span>
           </div>
-        </div>
-
-        <div className="bg-white overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-200 p-6 flex items-center justify-between">
-          <div>
-             <h3 className="text-sm font-medium text-slate-500">Aptitude Data</h3>
-             <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">{stats.totalAptitudeTests}</p>
-          </div>
-          <div className="p-3 bg-amber-50 rounded-lg">
-             <Brain className="h-8 w-8 text-amber-600" />
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-200 p-6 flex items-center justify-between">
-          <div>
-             <h3 className="text-sm font-medium text-slate-500">Prog. Data</h3>
-             <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">{stats.totalProgrammingTests}</p>
-          </div>
-          <div className="p-3 bg-emerald-50 rounded-lg">
-             <Code2 className="h-8 w-8 text-emerald-600" />
-          </div>
-        </div>
-
-        <div className="bg-white overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-200 p-6 flex flex-col justify-center">
-          <h3 className="text-sm font-medium text-slate-500 mb-2">Most Rec. Domain</h3>
-          <div className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-purple-600" />
-            <span className="text-lg font-bold text-slate-900 truncate">{stats.topDomain}</span>
-          </div>
-        </div>
+          <p className="mt-2 text-xs text-text-muted truncate">Most recommended area</p>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-        <div className="bg-white p-6 rounded-2xl shadow-sm ring-1 ring-slate-200">
-           <h3 className="text-lg font-semibold text-slate-900 mb-4">Quick Actions</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+        <Card>
+           <h3 className="text-sm font-semibold text-text-primary mb-4 flex items-center">
+             <LayoutDashboard className="h-4 w-4 mr-2 text-status-info" />
+             Quick Actions
+           </h3>
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Link to="/admin/students/new" className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors border border-slate-200">
-                 <Users className="h-8 w-8 text-slate-700 mb-2" />
-                 <span className="font-medium text-slate-900">Add Student</span>
+              <Link to="/admin/students/new" className="group flex flex-col items-start p-4 bg-dark-surface-secondary rounded-lg hover:bg-dark-elevated transition-colors border border-transparent hover:border-dark-border">
+                 <div className="flex items-center justify-between w-full mb-3">
+                   <div className="p-2 bg-dark-bg rounded-md border border-dark-border">
+                     <Users className="h-5 w-5 text-text-primary" />
+                   </div>
+                   <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-1 transition-all" />
+                 </div>
+                 <span className="font-medium text-text-primary text-sm">Add Student</span>
+                 <span className="text-xs text-text-muted mt-1">Register a new profile</span>
               </Link>
-              <Link to="/admin/manual-entry" className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors border border-slate-200">
-                 <Brain className="h-8 w-8 text-slate-700 mb-2" />
-                 <span className="font-medium text-slate-900">Manual Entry</span>
+              <Link to="/admin/manual-entry" className="group flex flex-col items-start p-4 bg-dark-surface-secondary rounded-lg hover:bg-dark-elevated transition-colors border border-transparent hover:border-dark-border">
+                 <div className="flex items-center justify-between w-full mb-3">
+                   <div className="p-2 bg-dark-bg rounded-md border border-dark-border">
+                     <Brain className="h-5 w-5 text-text-primary" />
+                   </div>
+                   <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-text-primary group-hover:translate-x-1 transition-all" />
+                 </div>
+                 <span className="font-medium text-text-primary text-sm">Manual Entry</span>
+                 <span className="text-xs text-text-muted mt-1">Input performance data</span>
               </Link>
            </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -36,25 +37,25 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#050505] font-sans text-white selection:bg-accent selection:text-black">
+    <div className="flex min-h-screen bg-dark-bg font-sans text-text-primary">
       {/* Left side - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-24 relative z-10">
         <div className="w-full max-w-md space-y-12 animate-fade-in relative z-10">
           
           {/* Mobile Header (Hidden on Desktop) */}
           <div className="lg:hidden text-center mb-12">
-            <div className="mx-auto inline-flex h-20 w-20 items-center justify-center bg-accent text-black mb-8">
-              <ShieldCheck className="h-10 w-10" />
+            <div className="mx-auto inline-flex h-16 w-16 items-center justify-center bg-dark-surface-secondary border border-dark-border rounded-2xl text-status-info mb-6">
+              <ShieldCheck className="h-8 w-8" />
             </div>
-            <h1 className="text-5xl font-black uppercase tracking-tighter leading-none mb-4">
-              Admin<br/><span className="text-accent">Portal.</span>
+            <h1 className="text-4xl font-bold tracking-tight mb-2">
+              Admin Portal
             </h1>
           </div>
 
           <form className="space-y-8" onSubmit={handleLogin}>
             <div className="space-y-6">
               <div className="group relative">
-                <label htmlFor="email" className="block text-sm font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-accent transition-colors">
+                <label htmlFor="email" className="block text-sm font-medium text-text-secondary mb-2 group-focus-within:text-status-info transition-colors">
                   Administrator Email
                 </label>
                 <input
@@ -62,14 +63,14 @@ export default function AdminLogin() {
                   name="email"
                   type="email"
                   required
-                  className="block w-full bg-transparent border-0 border-b-4 border-white/20 py-4 text-white placeholder:text-slate-700 focus:ring-0 focus:border-accent text-2xl font-bold transition-all duration-300 tracking-wider"
+                  className="block w-full bg-dark-surface-secondary border border-dark-border rounded-xl py-4 px-4 text-text-primary placeholder:text-text-muted focus:ring-1 focus:ring-status-info focus:border-status-info transition-all duration-300"
                   placeholder="admin@institution.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="group relative">
-                <label htmlFor="password" className="block text-sm font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-accent transition-colors">
+                <label htmlFor="password" className="block text-sm font-medium text-text-secondary mb-2 group-focus-within:text-status-info transition-colors">
                   Access Code
                 </label>
                 <input
@@ -77,7 +78,7 @@ export default function AdminLogin() {
                   name="password"
                   type="password"
                   required
-                  className="block w-full bg-transparent border-0 border-b-4 border-white/20 py-4 text-white placeholder:text-slate-700 focus:ring-0 focus:border-accent text-2xl font-bold transition-all duration-300"
+                  className="block w-full bg-dark-surface-secondary border border-dark-border rounded-xl py-4 px-4 text-text-primary placeholder:text-text-muted focus:ring-1 focus:ring-status-info focus:border-status-info transition-all duration-300"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -86,31 +87,32 @@ export default function AdminLogin() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-x-4 bg-red-950/50 border-l-4 border-red-500 p-4 animate-fade-in">
-                <AlertCircle className="h-6 w-6 text-red-500 shrink-0" />
-                <span className="text-sm font-bold text-red-200 uppercase tracking-wide">{error}</span>
+              <div className="flex items-center gap-x-3 bg-status-critical/10 border border-status-critical/20 rounded-lg p-4 animate-fade-in">
+                <AlertCircle className="h-5 w-5 text-status-critical shrink-0" />
+                <span className="text-sm font-medium text-status-critical">{error}</span>
               </div>
             )}
 
             <div className="pt-4">
-              <button
+              <Button
+                variant="primary"
                 type="submit"
                 disabled={loading}
-                className="brutalist-button w-full text-xl"
+                className="w-full py-4 text-base font-semibold tracking-wide"
               >
                 {loading ? (
-                  <Loader2 className="h-8 w-8 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   'AUTHORIZE ACCESS'
                 )}
-              </button>
+              </Button>
             </div>
             
             <div className="text-center pt-8">
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="text-sm font-black uppercase tracking-widest text-slate-500 hover:text-white transition-colors border-b-2 border-transparent hover:border-white pb-1"
+                className="text-sm font-medium text-text-muted hover:text-text-primary transition-colors"
               >
                 RETURN HOME
               </button>
@@ -119,31 +121,21 @@ export default function AdminLogin() {
         </div>
       </div>
 
-      {/* Right side - Massive Typography */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 border-l-2 border-white/10 relative overflow-hidden bg-[#0a0a0a]">
-        {/* Animated Marquee Background */}
-        <div className="absolute inset-0 opacity-5 pointer-events-none flex flex-col justify-around overflow-hidden whitespace-nowrap">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="animate-marquee flex gap-4 text-[10rem] font-black uppercase leading-none tracking-tighter" style={{ animationDuration: `${20 + i * 5}s`, animationDirection: i % 2 === 0 ? 'reverse' : 'normal' }}>
-              <span>ADMIN ACCESS</span>
-              <span className="text-outline">RESTRICTED AREA</span>
-            </div>
-          ))}
-        </div>
+      {/* Right side - Typography/Design */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-center p-12 lg:p-24 border-l border-dark-border bg-dark-surface relative overflow-hidden">
+        {/* Ambient glow effect */}
+        <div className="absolute inset-0 bg-gradient-to-br from-status-info/10 via-transparent to-status-warning/5 pointer-events-none"></div>
         
-        <div className="relative z-10 flex flex-col items-end text-right">
-          <div className="inline-flex h-20 w-20 items-center justify-center bg-accent text-black mb-12">
+        <div className="relative z-10 flex flex-col items-start max-w-lg">
+          <div className="inline-flex h-20 w-20 items-center justify-center bg-dark-surface-secondary border border-dark-border rounded-2xl text-status-info mb-10 shadow-lg shadow-status-info/20">
             <ShieldCheck className="h-10 w-10" />
           </div>
-          <h1 className="text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-none">
+          <h1 className="text-6xl xl:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
             System<br/>
-            <span className="text-accent">Control.</span>
+            <span className="text-status-info">Control.</span>
           </h1>
-        </div>
-        
-        <div className="relative z-10 max-w-sm self-end text-right">
-          <p className="text-xl font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
-            Manage student records and system configurations.
+          <p className="text-xl text-text-secondary leading-relaxed">
+            Manage student records, configure system parameters, and monitor prediction analytics.
           </p>
         </div>
       </div>

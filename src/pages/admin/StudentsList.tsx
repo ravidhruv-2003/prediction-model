@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Users, Search, Loader2, UserPlus, Trash2 } from 'lucide-react';
+import { Users, Search, Loader2, UserPlus, Trash2, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Card } from '../../components/ui/Card';
+import { Table, Thead, Tbody, Tr, Th, Td } from '../../components/ui/Table';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
 
 export default function StudentsList() {
   const navigate = useNavigate();
@@ -58,41 +62,28 @@ export default function StudentsList() {
   );
 
   return (
-    <div className="space-y-12 animate-fade-in font-sans pb-12">
-      <div className="border-b-4 border-white/10 pb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 opacity-10 pointer-events-none flex flex-col justify-around overflow-hidden whitespace-nowrap">
-          <div className="animate-marquee flex gap-4 text-9xl font-black uppercase leading-none tracking-tighter" style={{ animationDuration: '40s' }}>
-            <span>STUDENT DIRECTORY</span>
-            <span className="text-outline">STUDENT DIRECTORY</span>
+    <div className="space-y-6 animate-fade-in pb-12">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-dark-surface border border-dark-border">
+            <Users className="h-6 w-6 text-text-primary" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold leading-7 text-text-primary tracking-tight">Student Directory</h2>
+            <p className="text-sm text-text-muted mt-1">Manage and monitor all registered students.</p>
           </div>
         </div>
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex items-center gap-6">
-            <div className="bg-accent p-6 text-black hidden md:block">
-              <Users className="h-12 w-12" />
-            </div>
-            <div>
-              <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter uppercase leading-none">Students<span className="text-accent">.</span></h2>
-              <p className="mt-4 text-xl text-slate-400 font-bold tracking-widest uppercase">Manage all registered students.</p>
-            </div>
-          </div>
-          <Link 
-            to="/admin/students/new"
-            className="brutalist-button flex items-center gap-2"
-          >
-            <UserPlus className="h-6 w-6" />
-            ADD STUDENT
-          </Link>
-        </div>
+        <Link to="/admin/students/new">
+          <Button variant="primary" className="gap-2">
+            <UserPlus className="h-4 w-4" />
+            Add Student
+          </Button>
+        </Link>
       </div>
 
-      <div className="brutalist-card p-0 overflow-hidden">
-        <div className="p-8 border-b-4 border-white/10 bg-[#0a0a0a]">
-          <div className="relative max-w-2xl group">
-            <label htmlFor="search" className="block text-sm font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-accent transition-colors">
-              Search Database
-            </label>
+      <Card noPadding className="overflow-hidden flex flex-col">
+        <div className="p-4 border-b border-dark-border bg-dark-bg/50">
+          <div className="relative max-w-md">
             <div className="relative">
               <input
                 id="search"
@@ -100,77 +91,92 @@ export default function StudentsList() {
                 placeholder="Search by name or register number..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full bg-transparent border-0 border-b-4 border-white/20 py-4 pl-14 text-white placeholder:text-slate-700 focus:ring-0 focus:border-accent text-2xl font-bold transition-all duration-300 uppercase tracking-wider"
+                className="block w-full bg-dark-surface border border-dark-border rounded-md py-2 pl-10 pr-3 text-text-primary placeholder:text-text-muted focus:ring-1 focus:ring-status-info focus:border-status-info sm:text-sm transition-colors duration-200"
               />
-              <div className="absolute inset-y-0 left-0 flex items-center pt-2 pointer-events-none">
-                <Search className="h-8 w-8 text-slate-600 group-focus-within:text-accent transition-colors" />
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <Search className="h-4 w-4 text-text-muted" />
               </div>
             </div>
           </div>
         </div>
 
         {loading ? (
-           <div className="flex justify-center p-24"><Loader2 className="h-16 w-16 animate-spin text-accent" /></div>
+           <div className="flex justify-center items-center p-24">
+             <div className="flex flex-col items-center gap-4">
+               <Loader2 className="h-8 w-8 animate-spin text-status-info" />
+               <p className="text-sm text-text-muted animate-pulse">Loading directory...</p>
+             </div>
+           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y-4 divide-white/10">
-              <thead className="bg-[#050505]">
-                <tr>
-                  <th scope="col" className="py-6 pl-8 pr-4 text-left text-sm font-black text-slate-400 uppercase tracking-widest">Name</th>
-                  <th scope="col" className="px-4 py-6 text-left text-sm font-black text-slate-400 uppercase tracking-widest">Register Number</th>
-                  <th scope="col" className="px-4 py-6 text-left text-sm font-black text-slate-400 uppercase tracking-widest">Department</th>
-                  <th scope="col" className="px-4 py-6 text-left text-sm font-black text-slate-400 uppercase tracking-widest">Year</th>
-                  <th scope="col" className="px-4 py-6 text-left text-sm font-black text-slate-400 uppercase tracking-widest">Status</th>
-                  <th scope="col" className="px-4 py-6 text-right text-sm font-black text-slate-400 uppercase tracking-widest">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y-2 divide-white/5 bg-[#0f0f0f]">
-                {filteredStudents.map((student) => (
-                  <tr 
-                    key={student.id} 
-                    onClick={() => navigate(`/admin/students/${student.id}`)}
-                    className="hover:bg-white hover:text-black transition-colors duration-200 cursor-pointer group"
-                  >
-                    <td className="whitespace-nowrap py-6 pl-8 pr-4 text-xl font-black uppercase tracking-tight group-hover:text-black">
-                      {student.name}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-6 text-lg font-bold text-slate-400 group-hover:text-slate-800">{student.register_number}</td>
-                    <td className="whitespace-nowrap px-4 py-6 text-lg font-bold text-slate-400 group-hover:text-slate-800">{student.department}</td>
-                    <td className="whitespace-nowrap px-4 py-6 text-lg font-bold text-slate-400 group-hover:text-slate-800">{student.year}</td>
-                    <td className="whitespace-nowrap px-4 py-6">
-                       <span className={`inline-flex items-center border-2 px-4 py-1.5 text-xs font-black tracking-widest uppercase ${
-                         student.auth_user_id ? 'bg-green-500/10 text-green-400 border-green-500/30 group-hover:bg-green-100 group-hover:text-green-800 group-hover:border-green-800' : 'bg-amber-500/10 text-amber-400 border-amber-500/30 group-hover:bg-amber-100 group-hover:text-amber-800 group-hover:border-amber-800'
-                       }`}>
-                         {student.auth_user_id ? 'Active' : 'Pending Auth'}
-                       </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-6 text-right">
-                      <button
+          <Table>
+            <Thead>
+              <Tr>
+                <Th>Name</Th>
+                <Th>Register Number</Th>
+                <Th>Department</Th>
+                <Th>Year</Th>
+                <Th>Status</Th>
+                <Th className="text-right">Actions</Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {filteredStudents.map((student) => (
+                <Tr 
+                  key={student.id} 
+                  onClick={() => navigate(`/admin/students/${student.id}`)}
+                  className="cursor-pointer group"
+                >
+                  <Td className="font-medium text-text-primary flex items-center gap-3">
+                    <div className="h-8 w-8 rounded bg-dark-surface border border-dark-border flex items-center justify-center text-xs font-semibold text-text-secondary group-hover:bg-dark-surface-secondary group-hover:text-text-primary transition-colors">
+                      {student.name.charAt(0)}
+                    </div>
+                    {student.name}
+                  </Td>
+                  <Td>{student.register_number}</Td>
+                  <Td>
+                    {student.department && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-dark-surface border border-dark-border text-text-secondary">
+                        {student.department}
+                      </span>
+                    )}
+                  </Td>
+                  <Td>{student.year}</Td>
+                  <Td>
+                     <Badge status={student.auth_user_id ? 'success' : 'warning'}>
+                       {student.auth_user_id ? 'Active' : 'Pending Auth'}
+                     </Badge>
+                  </Td>
+                  <Td className="text-right">
+                    <div className="flex justify-end items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={(e) => handleDelete(e, student.id, student.name)}
-                        className="text-red-500 hover:text-red-400 bg-red-500/10 hover:bg-red-500/20 p-2 rounded-md transition-colors"
+                        className="text-text-muted hover:text-status-critical p-1.5 h-auto opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Delete Student"
                       >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {filteredStudents.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-24 text-center bg-[#050505]">
-                      <div className="flex flex-col items-center justify-center text-slate-600">
-                        <Users className="h-24 w-24 mb-6 opacity-20" />
-                        <p className="text-3xl font-black uppercase tracking-tighter text-slate-500">No students found</p>
-                        <p className="text-lg font-bold mt-4 tracking-widest uppercase text-slate-600">Try adjusting your search criteria</p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                      <ArrowRight className="h-4 w-4 text-text-muted opacity-0 group-hover:opacity-100 group-hover:text-text-primary transition-all group-hover:translate-x-1" />
+                    </div>
+                  </Td>
+                </Tr>
+              ))}
+              {filteredStudents.length === 0 && (
+                <Tr>
+                  <Td colSpan={6} className="py-24 text-center">
+                    <div className="flex flex-col items-center justify-center text-text-muted">
+                      <Users className="h-12 w-12 mb-4 opacity-20" />
+                      <p className="text-lg font-medium text-text-secondary">No students found</p>
+                      <p className="text-sm mt-1">Adjust your search criteria to find what you're looking for.</p>
+                    </div>
+                  </Td>
+                </Tr>
+              )}
+            </Tbody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

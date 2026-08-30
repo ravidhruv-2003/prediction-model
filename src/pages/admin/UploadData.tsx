@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Upload, FileImage, FileText, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import Tesseract from 'tesseract.js';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
 
 export default function UploadData() {
   const [file, setFile] = useState<File | null>(null);
@@ -80,74 +82,75 @@ export default function UploadData() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center space-x-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900">
-          <Upload className="h-6 w-6 text-white" />
+    <div className="max-w-3xl mx-auto space-y-6 animate-fade-in pb-12">
+      <div className="flex items-center space-x-4 mb-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-dark-surface border border-dark-border">
+          <Upload className="h-6 w-6 text-text-primary" />
         </div>
         <div>
-          <h2 className="text-xl font-bold leading-7 text-slate-900">Upload Data</h2>
-          <p className="text-sm text-slate-500">Upload images (OCR supported) or CSV/PDF files containing student performance data.</p>
+          <h2 className="text-2xl font-semibold leading-7 text-text-primary tracking-tight">Upload Data</h2>
+          <p className="text-sm text-text-muted mt-1">Upload images (OCR supported) or CSV/PDF files containing student performance data.</p>
         </div>
       </div>
 
-      <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl p-8">
+      <Card>
         <div className="text-center">
-          <div className="mt-4 flex text-sm leading-6 text-slate-600 justify-center">
+          <div className="flex justify-center">
             <label
               htmlFor="file-upload"
-              className="relative cursor-pointer rounded-md bg-white font-semibold text-primary-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary-600 focus-within:ring-offset-2 hover:text-primary-500"
+              className="relative cursor-pointer w-full group"
             >
-              <div className="border-2 border-dashed border-slate-300 rounded-lg p-12 text-center hover:bg-slate-50 transition-colors">
+              <div className="border-2 border-dashed border-dark-border bg-dark-surface-secondary rounded-lg p-12 text-center group-hover:bg-dark-surface group-hover:border-status-info transition-all duration-300">
                 {file ? (
-                   file.type.startsWith('image/') ? <FileImage className="mx-auto h-12 w-12 text-slate-300" /> : <FileText className="mx-auto h-12 w-12 text-slate-300" />
+                   file.type.startsWith('image/') ? <FileImage className="mx-auto h-12 w-12 text-status-info" /> : <FileText className="mx-auto h-12 w-12 text-status-info" />
                 ) : (
-                  <Upload className="mx-auto h-12 w-12 text-slate-300" />
+                  <Upload className="mx-auto h-12 w-12 text-text-muted group-hover:text-status-info transition-colors" />
                 )}
                 
-                <div className="mt-4 flex justify-center text-sm leading-6 text-slate-600">
-                  <span className="text-primary-600 font-semibold">{file ? file.name : 'Upload a scorecard'}</span>
+                <div className="mt-4 flex justify-center text-sm leading-6">
+                  <span className="text-status-info font-medium">{file ? file.name : 'Upload a scorecard'}</span>
                   <input id="file-upload" name="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept="image/*,.pdf,.csv" />
                 </div>
-                <p className="text-xs leading-5 text-slate-500 mt-1">PNG, JPG, PDF, or CSV up to 10MB</p>
+                <p className="text-xs text-text-muted mt-1">PNG, JPG, PDF, or CSV up to 10MB</p>
               </div>
             </label>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 flex items-center gap-x-2 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <div className="mt-6 flex items-center gap-x-2 rounded-md bg-status-critical/10 border border-status-critical/20 p-3 text-sm text-status-critical">
             <AlertCircle className="h-5 w-5 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
         
         {success && (
-          <div className="mt-4 flex items-center gap-x-2 rounded-md bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mt-6 flex items-center gap-x-2 rounded-md bg-status-info/10 border border-status-info/20 p-3 text-sm text-status-info">
             {loading ? <Loader2 className="h-5 w-5 flex-shrink-0 animate-spin" /> : <CheckCircle2 className="h-5 w-5 flex-shrink-0" />}
             <span>{success}</span>
           </div>
         )}
 
-        <div className="mt-8 flex justify-end border-t border-slate-100 pt-6">
-          <button
+        <div className="mt-8 flex justify-end border-t border-dark-border pt-6">
+          <Button
+            variant="primary"
             onClick={handleUpload}
             disabled={!file || loading}
-            className="inline-flex justify-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+            className="gap-2 px-8"
           >
-            {loading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : null}
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? 'Processing...' : 'Upload & Auto-Process'}
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
 
       {extractedText && (
-        <div className="bg-white shadow-sm ring-1 ring-slate-200 rounded-xl p-8">
-          <h3 className="text-sm font-semibold text-slate-900 mb-4">OCR Extracted Text (Raw)</h3>
-          <div className="bg-slate-900 text-slate-300 p-4 rounded-md text-sm font-mono overflow-auto max-h-96 whitespace-pre-wrap">
+        <Card>
+          <h3 className="text-sm font-semibold text-text-primary mb-4">OCR Extracted Text (Raw)</h3>
+          <div className="bg-dark-bg border border-dark-border text-text-secondary p-4 rounded-md text-sm font-mono overflow-auto max-h-96 whitespace-pre-wrap">
             {extractedText}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );
